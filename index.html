@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Animal type quiz</title>
-<meta name="claude:search" content="A bilingual English and Thai personality-style quiz where teens answer 25 quick either-or questions and find out which of 8 animals they are: dolphin, otter, elephant, capybara, eagle, cat, owl or panda. Each result shows three trait bars, strengths, a growth tip, a fun animal fact and a discussion question. Bright cobalt page with drawn animal-face badges. Similar to a which-animal-are-you quiz or a personality type test for a classroom.">
+<meta name="claude:search" content="A bilingual English and Thai personality-style quiz where teens answer 25 quick either-or questions and find out which of 8 animals they are: dolphin, otter, elephant, capybara, eagle, cat, owl or panda. Each result shows three trait bars, strengths, a growth tip, a fun animal fact and a discussion question. Bright cobalt page with drawn animal-face badges, and a small footer with a visitor count and the creator credit. Similar to a which-animal-are-you quiz or a personality type test for a classroom.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -198,6 +198,15 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05}
 </div>
 </section>
 
+<footer class="band foot">
+<style>
+.foot{padding-block:14px 24px;text-align:center;font-size:13px;line-height:1.7;color:rgb(255 255 255/.72)}
+.foot p{margin:0}
+</style>
+<p id="visits" hidden></p>
+<p>created by NWL</p>
+</footer>
+
 <script>
 {
 const K="#1d1b2e";
@@ -383,7 +392,33 @@ function renderGrid(){
   }
 }
 
+const NS="animaltypequizbyanw",KEY="visitors";
+let visits=null;
+function showVisits(){
+  const el=$("visits");
+  if(visits===null){el.hidden=true;return;}
+  const n=visits.toLocaleString("en-US"),en=n+(visits===1?" visitor":" visitors")+" so far";
+  el.textContent=S.lang==="en"?en:S.lang==="th"?"มีคนเข้ามาแล้ว "+n+" คน":"มีคนเข้ามาแล้ว "+n+" คน · "+en;
+  el.hidden=false;
+}
+async function countVisit(tries,force){
+  let seen=false;
+  try{seen=!force&&localStorage.getItem("atq-seen")==="1";}catch(e){}
+  try{
+    const r=await fetch("https://abacus.jasoncameron.dev/"+(seen?"get":"hit")+"/"+NS+"/"+KEY);
+    if(r.status===429&&tries<1){setTimeout(()=>countVisit(tries+1,force),2000+Math.random()*6000);return;}
+    if(r.status===404&&seen){countVisit(tries,true);return;}
+    if(!r.ok)return;
+    const j=await r.json();
+    if(typeof j.value!=="number")return;
+    visits=j.value;
+    if(!seen){try{localStorage.setItem("atq-seen","1");}catch(e){}}
+    showVisits();
+  }catch(e){}
+}
+
 function render(){
+  showVisits();
   document.body.dataset.l=S.lang;
   for(const x of $("lang").querySelectorAll("button"))x.setAttribute("aria-pressed",String(x.dataset.v===S.lang));
   if(S.scr==="result"&&!S.peek&&!done())S.scr="intro";
@@ -438,6 +473,7 @@ function start(d){
 }
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+countVisit(0,false);
 }
 </script>
 </body>

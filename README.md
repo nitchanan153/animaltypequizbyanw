@@ -29,6 +29,8 @@ Each result shows the three trait bars, strengths, a growth tip, a fun animal fa
 
 ## Running it
 
+The footer shows how many people have opened the quiz, counted once per browser with the free [Abacus](https://abacus.jasoncameron.dev) counting API. If the counter can't be reached, the page hides the count and shows only "created by NWL".
+
 Everything is in one file, `index.html`. Open it in a browser, or turn on GitHub Pages for this repository to get a link students can open on their phones.
 
 This quiz is for fun and reflection. It is not a scientific personality test.
