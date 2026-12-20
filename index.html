@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Animal type quiz</title>
+<meta name="claude:search" content="A bilingual English and Thai personality-style quiz where teens answer 25 quick either-or questions and find out which of 8 animals they are: dolphin, otter, elephant, capybara, eagle, cat, owl or panda. Each result shows three trait bars, strengths, a growth tip, a fun animal fact and a discussion question. Bright cobalt page with drawn animal-face badges. Similar to a which-animal-are-you quiz or a personality type test for a classroom.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Kanit:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2337c6,#0e1757);--deep:light-dark(#1a29a0,#0a1044);--card:light-dark(#fff,#18205a);--ink:light-dark(#121638,#eef0ff);--mute:light-dark(#525a8c,#aab2e6);--line:light-dark(#dfe3f5,#2d3678);--soft:light-dark(#eef1ff,#222b6b);--on:#fff;--y:#ffd23f;--c:#ff6b57;--s:#7cc6fe}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--on);font:16px/1.6 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kanit,Anuphan,sans-serif;font-weight:600;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin-inline:auto}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:999px;border:0}
+button:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.e,.t{display:block}.t{color:var(--mute);font-size:.86em;line-height:1.65}
+body[data-l=th] .t{color:inherit;font-size:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-l="both">
+
+<header class="band top">
+<style>
+.top{padding-bottom:8px}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 24px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05}
+.sub{margin:6px 0 0;opacity:.88}
+.grp{display:flex;gap:4px;padding:4px;border-radius:24px;background:var(--deep)}
+.grp button{background:transparent;color:var(--on);padding:0 14px;font-size:15px}
+.grp button[aria-pressed=true]{background:#fff;color:#121638}
+</style>
+<div class="wrap">
+  <div><h1>Which animal are you?</h1><p class="sub">คุณคือสัตว์ตัวไหน? · Deep Talk · 25 questions · about 5 minutes</p></div>
+  <div class="grp" id="lang" role="group" aria-label="Language">
+    <button data-v="both" aria-pressed="true">EN + ไทย</button>
+    <button data-v="en" aria-pressed="false">EN</button>
+    <button data-v="th" aria-pressed="false">ไทย</button>
+  </div>
+</div>
+</header>
+
+<main class="band stage" id="stage">
+<style>
+.panel{max-width:880px;margin-inline:auto;background:var(--card);color:var(--ink);border-radius:28px;padding:clamp(20px,4vw,40px);box-shadow:0 20px 44px rgb(0 0 30/.35)}
+.pri{background:var(--y);color:#121638;font:600 19px Kanit,Anuphan,sans-serif;padding:0 30px;min-height:56px;box-shadow:0 6px 0 #c99a00}
+.pri:active{transform:translateY(3px);box-shadow:0 3px 0 #c99a00}
+.ghost{background:var(--soft);color:var(--ink);padding:0 18px;font-size:15px}
+.hero{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px;padding:6px 0 18px}
+.hero svg{width:var(--z);height:var(--z);transform:rotate(var(--r));filter:drop-shadow(0 6px 0 rgb(0 0 40/.12))}
+.intro{text-align:center;display:grid;justify-items:center;gap:14px}
+.intro p{margin:0;max-width:56ch;font-size:17px}
+.small{font-size:14px;color:var(--mute)}
+</style>
+<div class="panel">
+
+  <section id="intro" class="intro" aria-label="Start">
+    <div class="hero" id="hero" aria-hidden="true"></div>
+    <p><span class="e">Answer 25 quick this-or-that questions. There are no right answers, just pick what feels most like you.</span><span class="t">ตอบคำถามแบบเลือกหนึ่งใน 2 ข้อ ทั้งหมด 25 ข้อ ไม่มีคำตอบถูกหรือผิด เลือกข้อที่เป็นตัวเรามากที่สุด</span></p>
+    <button class="pri" id="go">Start the quiz · เริ่มเลย</button>
+    <p class="small">Just for fun and reflection, not a scientific test · ทำเพื่อความสนุกและทบทวนตัวเอง ไม่ใช่แบบทดสอบทางวิทยาศาสตร์</p>
+  </section>
+
+  <section id="quiz" hidden aria-label="Quiz">
+  <style>
+  .qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .qn{font:600 16px Kanit,sans-serif;color:var(--mute)}
+  .track{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin-bottom:24px}
+  .track i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .3s}
+  .qq{font:500 clamp(24px,3.6vw,32px)/1.28 Kanit,Anuphan,sans-serif;margin:0 0 22px}
+  .qq .t{font-family:Anuphan,sans-serif;font-size:.72em;margin-top:6px}
+  .opts{display:grid;gap:12px}
+  .opt{display:block;width:100%;text-align:left;border-radius:20px;min-height:76px;padding:14px 20px;background:var(--soft);color:var(--ink);border:3px solid transparent;font-size:18px;line-height:1.4;transition:transform .15s,border-color .15s}
+  .opt:hover{border-color:var(--s)}
+  .opt.on{border-color:var(--c);background:light-dark(#fff1ee,#3a2a5a)}
+  .opt.pick{transform:scale(.98);border-color:var(--c)}
+  .opt .t{margin-top:2px}
+  .qfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
+  </style>
+    <div class="qtop"><span class="qn" id="qn"></span><span class="small" id="qax"></span></div>
+    <div class="track"><i id="bar"></i></div>
+    <h2 class="qq" id="qq"></h2>
+    <div class="opts">
+      <button class="opt" id="o0"></button>
+      <button class="opt" id="o1"></button>
+    </div>
+    <div class="qfoot"><button class="ghost" id="backq">Back · ย้อนกลับ</button><span class="small">Keys 1 / 2 · กดเลข 1 หรือ 2 ได้</span></div>
+  </section>
+
+  <section id="res" hidden aria-label="Result" aria-live="polite">
+  <style>
+  .rhead{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:24px;align-items:center}
+  .rhead svg{width:100%;height:auto;max-width:200px}
+  .kick{font:600 15px Kanit,sans-serif;color:var(--mute);margin:0}
+  .rname{font-size:clamp(38px,6vw,52px);line-height:1.05;margin:2px 0 4px}
+  .rnick{font:500 20px/1.4 Kanit,Anuphan,sans-serif;margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{font-size:14px;font-weight:600;padding:4px 12px;border-radius:99px;background:var(--soft)}
+  .rdesc{font-size:18px;margin:22px 0}
+  .axes{display:grid;gap:12px;margin:0 0 24px}
+  .ax{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+  .ax span:last-child{text-align:right}
+  .ax b{font-weight:600}
+  .ax .tr{height:14px;border-radius:99px;background:var(--soft);overflow:hidden}
+  .ax .tr i{display:block;height:100%;border-radius:99px}
+  .blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+  .blk{background:var(--soft);border-radius:18px;padding:16px 18px}
+  .blk h3{font-size:17px;margin-bottom:6px}
+  .blk ul{margin:0;padding-left:20px;display:grid;gap:6px}
+  .blk p{margin:0}
+  .learn{display:flex;gap:14px;align-items:center;background:none;color:inherit;text-align:left;padding:0;border-radius:18px;width:100%}
+  .learn svg{width:64px;height:64px;flex:none}
+  .dq{margin-top:14px;border-radius:20px;padding:18px 20px;background:var(--bg);color:#fff}
+  .dq h3{font-size:15px;color:var(--y);margin-bottom:4px}
+  .dq p{margin:0;font:500 20px/1.4 Kanit,Anuphan,sans-serif}
+  .dq .t{color:rgb(255 255 255/.85)}
+  .racts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+  @media(max-width:600px){.rhead{grid-template-columns:1fr;justify-items:center;text-align:center}.rhead svg{max-width:150px}.chips{justify-content:center}.ax{grid-template-columns:1fr 1fr}.ax .tr{grid-column:1/-1;grid-row:2}}
+  </style>
+    <div class="rhead">
+      <div id="rface"></div>
+      <div>
+        <p class="kick" id="rkick"></p>
+        <h2 class="rname" id="rname"></h2>
+        <p class="rnick" id="rnick"></p>
+        <div class="chips" id="rchips"></div>
+      </div>
+    </div>
+    <p class="rdesc" id="rdesc"></p>
+    <div class="axes" id="raxes"></div>
+    <div class="blocks">
+      <div class="blk"><h3>Superpowers · จุดเด่น</h3><ul id="rs"></ul></div>
+      <div class="blk"><h3>Watch out for · ระวังนิดนึง</h3><p id="rw"></p></div>
+      <div class="blk"><h3>Fun fact · เกร็ดน่ารู้</h3><p id="rf"></p></div>
+      <div class="blk"><h3>Learns a lot from · เรียนรู้ได้เยอะจาก</h3><button class="learn" id="rl"></button></div>
+    </div>
+    <div class="dq"><h3>Deep Talk question · คำถามชวนคุย</h3><p id="rq"></p></div>
+    <div class="racts">
+      <button class="pri" id="again"></button>
+      <button class="ghost" id="copy">Copy result · คัดลอกผล</button>
+      <span class="small" id="copied" aria-live="polite"></span>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<section class="band gal">
+<style>
+.gal{background:var(--deep)}
+.gal h2{font-size:24px;font-weight:500}
+.gal .note{margin:2px 0 16px;font-size:14px;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.ac{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;border-radius:20px;padding:12px;background:rgb(255 255 255/.08);color:#fff;border:2px solid transparent}
+.ac:hover{border-color:rgb(255 255 255/.4)}
+.ac.me{border-color:var(--y)}
+.ac svg{width:64px;height:64px;grid-row:span 2}
+.ac b{font:500 19px/1.2 Kanit,Anuphan,sans-serif}
+.ac small{font-size:13px;opacity:.85;line-height:1.4}
+</style>
+<div class="wrap">
+  <h2>Meet the 8 animals · รู้จักสัตว์ทั้ง 8 ตัว</h2>
+  <p class="note">Tap any animal to read its profile · แตะที่สัตว์ตัวไหนก็ได้เพื่อดูโปรไฟล์</p>
+  <div class="grid" id="grid"></div>
+</div>
+</section>
+
+<section class="band how">
+<style>
+.how h2{font-size:24px;font-weight:500;margin-bottom:6px}
+.axk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;margin:10px 0 0}
+.axk div{display:grid;gap:2px}
+.axk b{font:500 18px Kanit,Anuphan,sans-serif}
+.axk span{opacity:.85;font-size:15px}
+.steps{margin:0;padding-left:22px;display:grid;gap:10px;max-width:70ch}
+.steps .t{color:rgb(255 255 255/.8)}
+.fine{margin:22px 0 0;font-size:14px;opacity:.8;max-width:70ch}
+</style>
+<div class="wrap">
+  <h2>How the types work · ระบบนี้ทำงานยังไง</h2>
+  <div class="axk">
+    <div><b>Pack or Solo · ฝูง หรือ เดี่ยว</b><span>Do you recharge with people or on your own? · ชาร์จพลังกับคนอื่น หรือคนเดียว</span></div>
+    <div><b>Spark or Steady · ไว หรือ ชัวร์</b><span>Do you jump in fast or think it through first? · ลงมือเร็ว หรือคิดก่อนทำ</span></div>
+    <div><b>Lead or Support · นำทีม หรือ หนุนทีม</b><span>Do you take the wheel or back the team? · ขอเป็นคนนำ หรือคอยหนุนคนอื่น</span></div>
+  </div>
+  <ol class="steps" hidden>
+    <li><span class="e">Find your herd: group up with people who got the same animal and talk about what fits and what doesn't.</span><span class="t">หาฝูงของตัวเอง: จับกลุ่มกับคนที่ได้สัตว์ตัวเดียวกัน แล้วคุยกันว่าตรงไหนใช่ ตรงไหนไม่ใช่</span></li>
+    <li><span class="e">Pair up with your “learns a lot from” animal and swap one tip each.</span><span class="t">จับคู่กับสัตว์ที่เรา “เรียนรู้ได้เยอะจาก” แล้วแลกเคล็ดลับกันคนละข้อ</span></li>
+    <li><span class="e">Use the Deep Talk question on your result to start the conversation.</span><span class="t">ใช้คำถามชวนคุยในผลลัพธ์ของตัวเองเป็นตัวเปิดวงคุย</span></li>
+  </ol>
+  <p class="fine" hidden>This quiz is for fun and reflection, not a scientific personality test. People change, and you might be a different animal on a different day. · แบบทดสอบนี้ทำเพื่อความสนุกและการทบทวนตัวเอง ไม่ใช่แบบทดสอบบุคลิกภาพทางวิทยาศาสตร์ คนเราเปลี่ยนไปได้ วันอื่นเราอาจเป็นสัตว์ตัวอื่นก็ได้</p>
+</div>
+</section>
+
+<script>
+{
+const K="#1d1b2e";
+const HL=d=>`<path d="${d}" stroke="#fff" stroke-opacity=".4" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+const F={
+dolphin:`<path d="M34 34 Q40 12 54 30 Z" fill="#3f78c9"/><ellipse cx="46" cy="56" rx="30" ry="25" fill="#4b83d1"/><ellipse cx="78" cy="64" rx="15" ry="8" fill="#4b83d1"/><ellipse cx="58" cy="71" rx="24" ry="10" fill="#e3f0ff"/>${HL("M24 46 Q30 35 44 32")}<circle cx="58" cy="50" r="4.5" fill="${K}"/><circle cx="59.6" cy="48.4" r="1.4" fill="#fff"/><path d="M66 66 Q78 72 90 64" stroke="${K}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+otter:`<circle cx="27" cy="32" r="9" fill="#6e4329"/><circle cx="73" cy="32" r="9" fill="#6e4329"/><circle cx="50" cy="54" r="31" fill="#8a5a3b"/>${HL("M28 42 Q34 29 48 26")}<ellipse cx="50" cy="66" rx="19" ry="13" fill="#efd8bb"/><circle cx="39" cy="50" r="4.5" fill="${K}"/><circle cx="61" cy="50" r="4.5" fill="${K}"/><circle cx="40.4" cy="48.6" r="1.3" fill="#fff"/><circle cx="62.4" cy="48.6" r="1.3" fill="#fff"/><ellipse cx="50" cy="60" rx="5.5" ry="4" fill="${K}"/><path d="M50 64 L50 68 M44 70 Q50 74 56 70" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M38 66 L22 63 M38 70 L22 72 M62 66 L78 63 M62 70 L78 72" stroke="#5a3a24" stroke-width="1.6" stroke-linecap="round"/>`,
+elephant:`<ellipse cx="22" cy="50" rx="19" ry="24" fill="#7e8499"/><ellipse cx="78" cy="50" rx="19" ry="24" fill="#7e8499"/><ellipse cx="23" cy="51" rx="11" ry="15" fill="#f2b8c9"/><ellipse cx="77" cy="51" rx="11" ry="15" fill="#f2b8c9"/><circle cx="50" cy="46" r="25" fill="#959bb0"/>${HL("M32 38 Q38 25 50 23")}<path d="M50 56 L50 80 Q50 88 58 88 Q64 88 64 82" stroke="#959bb0" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M40 60 Q38 68 33 70 M60 60 Q62 68 67 70" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="44" r="3.5" fill="${K}"/><circle cx="59" cy="44" r="3.5" fill="${K}"/>`,
+capybara:`<circle cx="31" cy="28" r="6" fill="#8a5a36"/><circle cx="69" cy="28" r="6" fill="#8a5a36"/><rect x="22" y="26" width="56" height="64" rx="24" fill="#b07a4f"/>${HL("M30 40 Q34 31 46 30")}<rect x="30" y="56" width="40" height="26" rx="13" fill="#8f6040"/><ellipse cx="43" cy="64" rx="2.5" ry="3.5" fill="${K}"/><ellipse cx="57" cy="64" rx="2.5" ry="3.5" fill="${K}"/><path d="M44 74 Q50 77 56 74 M34 46 Q38.5 49 43 46 M57 46 Q61.5 49 66 46" stroke="${K}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="50" cy="20" r="9" fill="#ff9a1f"/><path d="M50 11 Q56 5 61 9 Q56 13 50 11 Z" fill="#3f9d4a"/>`,
+eagle:`<path d="M10 100 Q14 70 50 70 Q86 70 90 100 Z" fill="#6b3f26"/><ellipse cx="50" cy="46" rx="28" ry="30" fill="#fff"/><path d="M66 22 Q82 44 70 70 Q60 75 50 76 Q74 58 66 22 Z" fill="#e4e6ef"/><path d="M32 36 L46 41 M68 36 L54 41" stroke="${K}" stroke-width="3.4" stroke-linecap="round"/><circle cx="40" cy="46" r="4" fill="${K}"/><circle cx="60" cy="46" r="4" fill="${K}"/><circle cx="41.3" cy="44.7" r="1.2" fill="#fff"/><circle cx="61.3" cy="44.7" r="1.2" fill="#fff"/><path d="M40 54 Q50 48 60 54 L56 66 Q50 76 44 66 Z" fill="#ffc43d"/><path d="M44 66 Q50 71 56 66" stroke="#d99a14" stroke-width="2" fill="none"/>`,
+cat:`<path d="M22 44 L26 12 L46 30 Z" fill="#f2994a"/><path d="M78 44 L74 12 L54 30 Z" fill="#f2994a"/><path d="M27 36 L29 20 L40 30 Z" fill="#ffc4d6"/><path d="M73 36 L71 20 L60 30 Z" fill="#ffc4d6"/><circle cx="50" cy="54" r="30" fill="#f2994a"/><path d="M44 28 L44 36 M50 26 L50 36 M56 28 L56 36" stroke="#c96a22" stroke-width="3" stroke-linecap="round"/>${HL("M28 48 Q31 36 40 30")}<ellipse cx="39" cy="52" rx="4" ry="6" fill="${K}"/><ellipse cx="61" cy="52" rx="4" ry="6" fill="${K}"/><ellipse cx="50" cy="67" rx="12" ry="8" fill="#ffe3c7"/><path d="M46 61 L54 61 L50 66 Z" fill="#e86a8a"/><path d="M50 66 Q50 71 45 70 M50 66 Q50 71 55 70" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M36 64 L20 61 M36 68 L20 70 M64 64 L80 61 M64 68 L80 70" stroke="#8a4b1c" stroke-width="1.5" stroke-linecap="round"/>`,
+owl:`<path d="M24 36 L26 14 L40 28 Z" fill="#6f5139"/><path d="M76 36 L74 14 L60 28 Z" fill="#6f5139"/><circle cx="50" cy="56" r="34" fill="#8a6a4f"/><path d="M40 80 Q44 84 48 80 M52 80 Q56 84 60 80 M46 88 Q50 92 54 88" stroke="#6f5139" stroke-width="2" fill="none"/><circle cx="37" cy="50" r="15" fill="#f5e6cc"/><circle cx="63" cy="50" r="15" fill="#f5e6cc"/><circle cx="37" cy="50" r="8" fill="${K}"/><circle cx="63" cy="50" r="8" fill="${K}"/><circle cx="39.5" cy="47.5" r="2.5" fill="#fff"/><circle cx="65.5" cy="47.5" r="2.5" fill="#fff"/><path d="M46 60 L54 60 L50 70 Z" fill="#ffa53b"/>`,
+panda:`<circle cx="27" cy="27" r="12" fill="${K}"/><circle cx="73" cy="27" r="12" fill="${K}"/><circle cx="50" cy="54" r="33" fill="#fff"/><path d="M76 40 Q88 62 72 82 Q62 88 50 87 Q78 72 76 40 Z" fill="#e6eaee"/><ellipse cx="38" cy="52" rx="8.5" ry="12" transform="rotate(30 38 52)" fill="${K}"/><ellipse cx="62" cy="52" rx="8.5" ry="12" transform="rotate(-30 62 52)" fill="${K}"/><circle cx="39" cy="50" r="3.2" fill="#fff"/><circle cx="61" cy="50" r="3.2" fill="#fff"/><ellipse cx="50" cy="66" rx="5.5" ry="3.8" fill="${K}"/><path d="M50 69 L50 72 M45 74 Q50 77 55 74" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/>`
+};
+const A={
+dolphin:{bg:"#7cc6fe",code:"PSL",n:["Dolphin","โลมา"],k:["The hype captain","กัปตันสายพลัง"],
+ d:["You bring the energy and get the group moving. New plan? You're already on it, and somehow everyone follows.","คุณคือคนที่จุดพลังให้ทั้งกลุ่ม มีแผนใหม่เมื่อไหร่ คุณลงมือก่อนเลย แล้วทุกคนก็ตามมาเอง"],
+ s:[["Gets things started","เริ่มเรื่องใหม่ได้ไว"],["Makes people feel included","ทำให้คนอื่นรู้สึกเป็นส่วนหนึ่ง"],["Bounces back fast","ล้มแล้วลุกเร็ว"]],
+ w:["You might move on before quieter people have had their say.","บางทีไปต่อเร็วจนคนที่เงียบกว่ายังไม่ทันได้พูด"],
+ f:["Dolphins use their own signature whistles, a bit like names.","โลมามีเสียงหวีดประจำตัว คล้ายกับชื่อของแต่ละตัว"],
+ l:"panda",q:["When did you last slow down and feel glad you did?","ครั้งล่าสุดที่เราช้าลงแล้วรู้สึกดีที่ทำแบบนั้นคือตอนไหน?"]},
+otter:{bg:"#ffb45c",code:"PSU",n:["Otter","นาก"],k:["The fun glue","กาวใจสายฮา"],
+ d:["You keep the group close and the mood light. You're up for anything, and you make sure nobody gets left out.","คุณทำให้ทุกคนในกลุ่มสนิทกันและบรรยากาศสบาย ๆ พร้อมลุยทุกอย่าง และไม่ปล่อยให้ใครถูกทิ้งไว้ข้างหลัง"],
+ s:[["Reads the mood of the room","อ่านบรรยากาศเก่ง"],["Makes new people feel welcome","ทำให้คนใหม่รู้สึกอบอุ่น"],["Turns boring tasks into fun","เปลี่ยนงานน่าเบื่อให้สนุก"]],
+ w:["You might say yes to everything and run out of energy for yourself.","อาจตอบรับทุกอย่างจนไม่เหลือพลังไว้ให้ตัวเอง"],
+ f:["Sea otters hold paws while they sleep so they don't drift apart.","นากทะเลจับมือกันตอนนอน เพื่อไม่ให้ลอยห่างจากกัน"],
+ l:"owl",q:["When do you need time just for yourself, and do your friends know?","เราต้องการเวลาส่วนตัวตอนไหน แล้วเพื่อน ๆ รู้ไหม?"]},
+elephant:{bg:"#c4b5ff",code:"PTL",n:["Elephant","ช้าง"],k:["The steady captain","กัปตันใจนิ่ง"],
+ d:["People trust you to lead because you think before you move. You remember what matters and keep the whole herd together.","คนไว้ใจให้คุณนำ เพราะคุณคิดก่อนลงมือ จำสิ่งสำคัญได้ และพาทั้งกลุ่มไปด้วยกัน"],
+ s:[["Makes plans that actually work","วางแผนแล้วทำได้จริง"],["Loyal to your people","ซื่อสัตย์ต่อคนของตัวเอง"],["Calm when things get messy","นิ่งเวลามีเรื่องวุ่น"]],
+ w:["You might carry too much and find it hard to let others help.","อาจแบกทุกอย่างไว้คนเดียว จนยากที่จะปล่อยให้คนอื่นช่วย"],
+ f:["Elephant herds are led by the oldest female, who remembers where to find water.","ฝูงช้างมีช้างพังที่อายุมากที่สุดเป็นผู้นำ และจำได้ว่าแหล่งน้ำอยู่ที่ไหน"],
+ l:"cat",q:["What's something you'd hand over to someone else if you could?","ถ้าทำได้ อยากส่งต่อเรื่องไหนให้คนอื่นช่วยรับไปบ้าง?"]},
+capybara:{bg:"#ffd23f",code:"PTU",n:["Capybara","คาปิบาร่า"],k:["The chill anchor","ที่พักใจสายชิล"],
+ d:["Everyone feels relaxed around you. You don't need the spotlight; you're the calm, friendly base the group keeps coming back to.","ใครอยู่ใกล้คุณก็รู้สึกสบายใจ คุณไม่ต้องการเป็นจุดสนใจ แต่เป็นที่พักใจที่ทุกคนอยากกลับมาหา"],
+ s:[["Gets along with almost everyone","เข้ากับคนได้แทบทุกคน"],["Patient","ใจเย็น"],["Keeps the peace","ช่วยให้กลุ่มไม่ทะเลาะกัน"]],
+ w:["You might keep your opinion to yourself just to avoid drama.","อาจเก็บความเห็นของตัวเองไว้ เพียงเพราะไม่อยากมีดราม่า"],
+ f:["Capybaras are so calm that birds and other animals often sit on them.","คาปิบาร่าใจเย็นมาก จนนกและสัตว์อื่นชอบมาเกาะหรือนั่งบนตัว"],
+ l:"eagle",q:["When did you last say what you really thought, even though it was awkward?","ครั้งล่าสุดที่เราพูดสิ่งที่คิดจริง ๆ ถึงจะอึดอัดก็ตาม คือตอนไหน?"]},
+eagle:{bg:"#ff6b57",code:"OSL",n:["Eagle","อินทรี"],k:["The trailblazer","ผู้บุกเบิกทางใหม่"],
+ d:["You set your own direction and go for it. You don't wait for the group to decide; you see where to go and show the way.","คุณกำหนดทิศทางของตัวเองแล้วลุยเลย ไม่รอให้กลุ่มตัดสินใจ มองเห็นว่าจะไปทางไหน แล้วนำทางให้คนอื่นเห็น"],
+ s:[["Independent","พึ่งพาตัวเองได้"],["Decisive","ตัดสินใจเด็ดขาด"],["Sees the big picture","มองภาพใหญ่ออก"]],
+ w:["You might forget to bring others along, or to ask for help.","อาจลืมชวนคนอื่นไปด้วย หรือลืมขอความช่วยเหลือ"],
+ f:["An eagle's eyesight is several times sharper than a human's.","สายตาของนกอินทรีคมชัดกว่ามนุษย์หลายเท่า"],
+ l:"capybara",q:["What are you working toward that nobody else knows about yet?","มีเป้าหมายอะไรที่เรากำลังทำอยู่ แต่ยังไม่มีใครรู้บ้าง?"]},
+cat:{bg:"#ff9fc4",code:"OSU",n:["Cat","แมว"],k:["The free spirit","จิตวิญญาณอิสระ"],
+ d:["You follow your curiosity and do things your own way. You don't show care loudly, but the people close to you know you've got them.","คุณทำตามความอยากรู้ และทำสิ่งต่าง ๆ ในแบบของตัวเอง ไม่ได้แสดงความห่วงใยเสียงดัง แต่คนใกล้ตัวรู้ว่าคุณอยู่ข้างเขาเสมอ"],
+ s:[["Creative","สร้างสรรค์"],["Adapts fast","ปรับตัวไว"],["Honest and real","จริงใจ ไม่เสแสร้ง"]],
+ w:["People might read your quiet as not caring, so say it out loud sometimes.","คนอื่นอาจคิดว่าความเงียบของคุณคือไม่สนใจ บางครั้งลองพูดออกมาบ้าง"],
+ f:["A slow blink from a cat is a sign of trust.","การกะพริบตาช้า ๆ ของแมวคือสัญญาณว่าไว้ใจเรา"],
+ l:"elephant",q:["How do you show someone you care without saying it?","เราแสดงให้ใครสักคนรู้ว่าห่วงเขาโดยไม่ต้องพูดยังไงบ้าง?"]},
+owl:{bg:"#9fe3cf",code:"OTL",n:["Owl","นกฮูก"],k:["The quiet guide","ผู้นำทางสายสุขุม"],
+ d:["You notice what others miss. You think things through, and people come to you when they need real advice.","คุณสังเกตเห็นสิ่งที่คนอื่นมองข้าม คิดอย่างรอบคอบ และเป็นคนที่เพื่อนมาหาเวลาต้องการคำแนะนำจริง ๆ"],
+ s:[["Thoughtful","คิดรอบคอบ"],["Good at tricky problems","แก้ปัญหายาก ๆ เก่ง"],["Calm under pressure","นิ่งแม้ถูกกดดัน"]],
+ w:["You might overthink and wait too long before you jump in.","อาจคิดมากจนรอนานเกินไปกว่าจะลงมือ"],
+ f:["Owls can turn their heads about 270 degrees.","นกฮูกหมุนคอได้ประมาณ 270 องศา"],
+ l:"otter",q:["What's a decision you overthought, and how did it turn out?","มีการตัดสินใจไหนที่เราคิดมากเกินไป แล้วสุดท้ายเป็นยังไง?"]},
+panda:{bg:"#d4f08c",code:"OTU",n:["Panda","แพนด้า"],k:["The gentle heart","หัวใจอ่อนโยน"],
+ d:["You're calm, kind and happy in your own space. You don't need a crowd, and the friends you have feel safe with you.","คุณใจเย็น ใจดี และมีความสุขในพื้นที่ของตัวเอง ไม่ต้องมีคนเยอะ แต่เพื่อนที่มีรู้สึกปลอดภัยเมื่ออยู่กับคุณ"],
+ s:[["Patient","อดทน"],["A great listener","รับฟังเก่ง"],["Steady and reliable","มั่นคงและไว้ใจได้"]],
+ w:["You might hold back from new things in case they go wrong.","อาจไม่กล้าลองสิ่งใหม่ เพราะกลัวว่าจะออกมาไม่ดี"],
+ f:["Pandas spend around half the day eating bamboo.","แพนด้าใช้เวลาประมาณครึ่งวันไปกับการกินไผ่"],
+ l:"dolphin",q:["What's something new you'd try if you knew it couldn't go wrong?","ถ้ารู้ว่ายังไงก็ไม่พลาด อยากลองทำอะไรใหม่ ๆ บ้าง?"]}
+};
+const BY={};for(const k in A)BY[A[k].code]=k;
+const AX=[
+ {a:["Pack","ฝูง"],b:["Solo","เดี่ยว"],c:["P","O"],col:"var(--y)"},
+ {a:["Spark","ไว"],b:["Steady","ชัวร์"],c:["S","T"],col:"var(--c)"},
+ {a:["Lead","นำทีม"],b:["Support","หนุนทีม"],c:["L","U"],col:"var(--s)"}
+];
+const QS=[
+[0,"It's Friday after a big test week. Your ideal evening?","คืนวันศุกร์หลังสัปดาห์สอบหนัก ๆ แบบไหนคือคืนในฝัน?",["Out with a bunch of friends","ออกไปเที่ยวกับเพื่อนหลาย ๆ คน"],["Your room, snacks and your own playlist","อยู่ห้อง มีขนม เปิดเพลย์ลิสต์ของตัวเอง"]],
+[1,"A new game or app just dropped. You…","เกมหรือแอปใหม่เพิ่งออก เรา…",["Start right away and figure it out as you go","เล่นเลย แล้วค่อยเรียนรู้ไประหว่างทาง"],["Watch a review or read the tips first","ดูรีวิวหรืออ่านทริคก่อน"]],
+[2,"Your friends can't decide where to eat.","เพื่อน ๆ ตัดสินใจไม่ได้ว่าจะไปกินอะไรดี",["You make the call","เราเป็นคนตัดสินใจให้เลย"],["You go with whatever most people want","ไปตามที่คนส่วนใหญ่อยากได้"]],
+[0,"A group project starts. You'd rather…","เริ่มงานกลุ่มใหม่ เราชอบแบบไหนมากกว่า",["Brainstorm out loud with everyone","ระดมไอเดียพูดคุยกับทุกคนเลย"],["Think on your own first, then share","คิดคนเดียวก่อน แล้วค่อยมาแชร์"]],
+[1,"An assignment is due in two weeks.","มีงานต้องส่งในอีกสองสัปดาห์",["Deadline energy kicks in near the end","พลังมาตอนใกล้เดดไลน์"],["You break it into steps and start early","แบ่งเป็นขั้น ๆ แล้วเริ่มทำแต่เนิ่น ๆ"]],
+[2,"In a group project, you usually end up…","ในงานกลุ่ม สุดท้ายเรามักจะเป็นคนที่…",["Organizing who does what","จัดการว่าใครทำอะไร"],["Helping whoever's stuck","คอยช่วยคนที่ทำไม่ไหว"]],
+[0,"You're at an event where you only know one person.","ไปงานที่รู้จักแค่คนเดียว",["You'll know five more people by the end","พอจบงานก็รู้จักเพิ่มอีกห้าคน"],["You stick with your one person, and that's fine","อยู่กับคนที่รู้จักคนเดียวก็พอแล้ว"]],
+[1,"A trip with friends to a new city.","ไปเที่ยวเมืองใหม่กับเพื่อน ๆ",["No plan, just explore","ไม่ต้องวางแผน เดินสำรวจไปเรื่อย ๆ"],["You've already saved a list of places","เซฟลิสต์ที่เที่ยวไว้เรียบร้อยแล้ว"]],
+[0,"Your first week somewhere new, like uni, a camp or a part-time job.","สัปดาห์แรกในที่ใหม่ เช่น มหาลัย ค่าย หรืองานพาร์ทไทม์",["You go to every welcome event you can","ไปทุกกิจกรรมต้อนรับที่มี"],["You find one or two people and take it slow","หาเพื่อนสักหนึ่งสองคน แล้วค่อย ๆ ปรับตัว"]],
+[2,"A friend is upset about something.","เพื่อนกำลังไม่สบายใจเรื่องอะไรบางอย่าง",["You help them work out what to do next","ช่วยเขาคิดว่าจะทำอะไรต่อดี"],["You listen and keep them company","ฟังและอยู่เป็นเพื่อนเขา"]],
+[1,"You have to choose what to study next, like your subjects or a uni major.","ต้องเลือกว่าจะเรียนอะไรต่อ เช่น เลือกวิชาหรือเลือกคณะ",["Go with your gut and adjust later","เลือกตามใจไปก่อน แล้วค่อยปรับทีหลัง"],["Research, compare and ask people first","หาข้อมูล เปรียบเทียบ และถามคนที่รู้ก่อน"]],
+[0,"The group chat won't stop buzzing.","แชทกลุ่มเด้งไม่หยุดเลย",["Fun, you're right in the middle of it","สนุกดี เราก็อยู่ในวงด้วย"],["You mute it and catch up later","ปิดเสียงไว้ แล้วค่อยมาอ่านทีหลัง"]],
+[1,"Someone suggests a totally new idea for a class event.","มีคนเสนอไอเดียใหม่สุด ๆ สำหรับงานของห้อง",["“Let's try it!”","“ลองเลย!”"],["“Wait, how would that work?”","“เดี๋ยวนะ แล้วจะทำยังไง?”"]],
+[2,"In a team game or sport, you're the one who…","เวลาเล่นเกมหรือกีฬาเป็นทีม เราคือคนที่…",["Calls the plays","คอยวางแผนและสั่งการ"],["Has everyone's back","คอยซัพพอร์ตทุกคน"]],
+[0,"Exam season. How do you study best?","ช่วงสอบ อ่านหนังสือแบบไหนได้ผลที่สุด?",["In a study group or a busy café","ติวกับกลุ่มเพื่อน หรือนั่งร้านกาแฟที่มีคนเยอะ ๆ"],["Alone, headphones on, phone far away","อ่านคนเดียว ใส่หูฟัง วางมือถือไว้ไกล ๆ"]],
+[1,"You've finally saved up some money.","ในที่สุดก็เก็บเงินได้ก้อนหนึ่ง",["Treat yourself to the thing you've been wanting","ให้รางวัลตัวเองด้วยของที่อยากได้มานาน"],["Keep most of it and plan how to use it","เก็บไว้ส่วนใหญ่ แล้ววางแผนว่าจะใช้ยังไง"]],
+[2,"Your friends want to plan a trip together.","เพื่อน ๆ อยากวางแผนไปเที่ยวด้วยกัน",["You set up the group chat, the plan and the budget","เราเป็นคนตั้งกลุ่ม วางแผน และคุมงบเอง"],["You happily take whatever job you're given","เราช่วยในส่วนที่ได้รับมอบหมายอย่างเต็มที่"]],
+[0,"After a long day around lots of people, you feel…","หลังจากอยู่กับคนเยอะ ๆ มาทั้งวัน เรารู้สึก…",["Still buzzing, let's keep going","ยังมีพลังอยู่ ไปต่อได้อีก"],["Drained, you need quiet time to recharge","หมดพลัง ต้องการเวลาเงียบ ๆ เพื่อชาร์จแบต"]],
+[1,"When you make a mistake…","เวลาทำอะไรพลาด…",["Shake it off and try again fast","สลัดทิ้งแล้วลองใหม่ทันที"],["Go back and work out what went wrong","ย้อนกลับไปดูว่าพลาดตรงไหน"]],
+[0,"Pick your ideal weekend.","เลือกวันหยุดสุดสัปดาห์ในฝัน",["A concert or festival with friends","ไปคอนเสิร์ตหรือเทศกาลกับเพื่อน ๆ"],["A long walk, a series or a hobby on your own","เดินเล่นยาว ๆ ดูซีรีส์ หรือทำงานอดิเรกคนเดียว"]],
+[2,"The class goes quiet after the teacher asks a question.","ครูถามคำถามแล้วทั้งห้องเงียบ",["You break the silence","เราเป็นคนแรกที่พูด"],["You wait, then build on what someone else says","รอก่อน แล้วค่อยต่อยอดจากที่คนอื่นพูด"]],
+[1,"A chance comes up to try something new, like a competition or an internship.","มีโอกาสได้ลองอะไรใหม่ ๆ เช่น การแข่งขันหรือฝึกงาน",["Sign up now, figure it out later","สมัครเลย เดี๋ยวค่อยว่ากัน"],["Find out exactly what it involves before you commit","หาข้อมูลให้ชัวร์ก่อนตกลง"]],
+[0,"You just got some exciting news.","เพิ่งได้รับข่าวดีที่น่าตื่นเต้น",["You tell the group chat straight away","บอกในแชทกลุ่มทันที"],["You enjoy it on your own first, then tell a few close people","ดีใจคนเดียวก่อน แล้วค่อยบอกคนสนิทไม่กี่คน"]],
+[2,"Your club or team needs someone to run it next year.","ชมรมหรือทีมต้องหาคนมาดูแลในปีหน้า",["You put your hand up to lead","ยกมือขอเป็นหัวหน้าเลย"],["You'd rather help make the leader's job easier","ขอเป็นคนช่วยให้หัวหน้าทำงานง่ายขึ้นดีกว่า"]],
+[1,"You have a big presentation coming up.","ใกล้ถึงวันพรีเซนต์งานใหญ่",["Keep notes short and go with the flow on the day","จดโน้ตสั้น ๆ แล้วไปด้นสดเอาหน้างาน"],["Practise it from start to finish a few times","ซ้อมตั้งแต่ต้นจนจบหลาย ๆ รอบ"]]
+];
+const $=id=>document.getElementById(id);
+const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let S={scr:"intro",i:0,ans:[],lang:"both",peek:null};
+let busy=false,uid=0;
+
+function face(k){
+  const id="cl"+(uid++);
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${A[k].n[0]}"><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#${id})"><circle cx="50" cy="50" r="50" fill="${A[k].bg}"/>${F[k]}</g></svg>`;
+}
+function bi(el,p){
+  el.replaceChildren();
+  if(S.lang!=="th"){const a=document.createElement("span");a.className="e";a.textContent=p[0];el.append(a);}
+  if(S.lang!=="en"){const b=document.createElement("span");b.className="t";b.textContent=p[1];el.append(b);}
+}
+const one=p=>S.lang==="en"?p[0]:S.lang==="th"?p[1]:p[0]+" · "+p[1];
+const done=()=>S.ans.length===QS.length&&S.ans.every(v=>v===0||v===1);
+const TOT=[0,0,0];QS.forEach(q=>TOT[q[0]]++);
+function scores(){
+  const n=[0,0,0];
+  QS.forEach((q,j)=>{if(S.ans[j]===0)n[q[0]]++;});
+  return n;
+}
+function mine(){
+  const n=scores();
+  return BY[n.map((x,i)=>x*2>TOT[i]?AX[i].c[0]:AX[i].c[1]).join("")];
+}
+function axisNames(k){return A[k].code.split("").map((ch,i)=>ch===AX[i].c[0]?AX[i].a:AX[i].b);}
+
+function renderQuiz(){
+  const q=QS[S.i];
+  $("qn").textContent=one(["Question "+(S.i+1)+" of "+QS.length,"ข้อ "+(S.i+1)+" จาก "+QS.length]);
+  $("qax").textContent="";
+  $("bar").style.width=(S.i/QS.length*100)+"%";
+  bi($("qq"),[q[1],q[2]]);
+  [0,1].forEach(v=>{const o=$("o"+v);bi(o,q[3+v]);o.classList.toggle("on",S.ans[S.i]===v);o.classList.remove("pick");});
+}
+
+function renderRes(){
+  const peek=S.peek,k=peek||mine();
+  if(!k)return;
+  const a=A[k];
+  $("rface").innerHTML=face(k);
+  $("rkick").textContent=peek?one(["Animal profile","โปรไฟล์สัตว์"]):one(["You are a…","คุณคือ…"]);
+  $("rname").textContent=one(a.n);
+  bi($("rnick"),a.k);
+  $("rchips").innerHTML="";
+  for(const p of axisNames(k)){const c=document.createElement("span");c.className="chip";c.textContent=one(p);$("rchips").append(c);}
+  bi($("rdesc"),a.d);
+  const ax=$("raxes");ax.innerHTML="";ax.hidden=!!peek;
+  if(!peek){
+    const n=scores();
+    AX.forEach((x,i)=>{
+      const pa=Math.round(n[i]/TOT[i]*100),pb=100-pa,row=document.createElement("div");row.className="ax";
+      const l=document.createElement("span"),r=document.createElement("span"),tr=document.createElement("div");
+      const lb=document.createElement(pa>=50?"b":"span");lb.textContent=one(x.a)+" "+pa+"%";l.append(lb);
+      const rb=document.createElement(pb>50?"b":"span");rb.textContent=pb+"% "+one(x.b);r.append(rb);
+      tr.className="tr";tr.innerHTML=`<i style="width:${pa}%;background:${x.col}"></i>`;
+      row.append(l,tr,r);ax.append(row);
+    });
+  }
+  const ul=$("rs");ul.innerHTML="";
+  for(const s of a.s){const li=document.createElement("li");li.textContent=one(s);ul.append(li);}
+  bi($("rw"),a.w);bi($("rf"),a.f);
+  const L=A[a.l],lb=$("rl");
+  lb.innerHTML=face(a.l);
+  const tx=document.createElement("span");
+  const nm=document.createElement("b");nm.textContent=one(L.n);nm.style.display="block";
+  const nk=document.createElement("span");nk.className="small";nk.textContent=one(L.k);
+  tx.append(nm,nk);lb.append(tx);lb.dataset.k=a.l;
+  bi($("rq"),a.q);
+  $("again").textContent=peek?(done()?"See my result · ดูผลของฉัน":"Take the quiz · เริ่มทำแบบทดสอบ"):"Retake · ทำใหม่";
+  $("copy").hidden=!!peek;
+  $("copied").textContent="";
+}
+
+function renderGrid(){
+  const me=done()?mine():null;
+  $("grid").innerHTML="";
+  for(const k in A){
+    const a=A[k],b=document.createElement("button");
+    b.className="ac"+(k===me?" me":"");b.dataset.k=k;
+    b.innerHTML=face(k);
+    const n=document.createElement("b");n.textContent=one(a.n)+(k===me?" ★":"");
+    const s=document.createElement("small");s.textContent=one(a.k)+" · "+axisNames(k).map(one).join(" / ");
+    b.append(n,s);$("grid").append(b);
+  }
+}
+
+function render(){
+  document.body.dataset.l=S.lang;
+  for(const x of $("lang").querySelectorAll("button"))x.setAttribute("aria-pressed",String(x.dataset.v===S.lang));
+  if(S.scr==="result"&&!S.peek&&!done())S.scr="intro";
+  $("intro").hidden=S.scr!=="intro";$("quiz").hidden=S.scr!=="quiz";$("res").hidden=S.scr!=="result";
+  if(S.scr==="quiz")renderQuiz();
+  if(S.scr==="result")renderRes();
+  renderGrid();
+}
+
+function choose(v){
+  if(busy||S.scr!=="quiz")return;
+  S.ans[S.i]=v;
+  const next=()=>{busy=false;if(S.i<QS.length-1){S.i++;}else{S.scr="result";S.peek=null;}render();};
+  if(rm){next();return;}
+  busy=true;$("o"+v).classList.add("pick","on");setTimeout(next,220);
+}
+function toStage(){$("stage").scrollIntoView({behavior:rm?"auto":"smooth",block:"start"});}
+
+$("hero").innerHTML=Object.keys(A).map((k,i)=>`<span style="--z:${[92,74,104,82,98,76,88,100][i]}px;--r:${[-6,4,-2,7,-5,3,-8,5][i]}deg;display:contents">${face(k)}</span>`).join("");
+$("go").addEventListener("click",()=>{S.scr="quiz";S.i=0;S.ans=[];S.peek=null;render();});
+$("o0").addEventListener("click",()=>choose(0));
+$("o1").addEventListener("click",()=>choose(1));
+$("backq").addEventListener("click",()=>{if(busy)return;if(S.i>0)S.i--;else S.scr="intro";render();});
+$("again").addEventListener("click",()=>{
+  if(S.peek&&done()){S.peek=null;}
+  else{S.scr="quiz";S.i=0;S.ans=[];S.peek=null;}
+  render();toStage();
+});
+$("rl").addEventListener("click",e=>{const k=e.currentTarget.dataset.k;if(k){S.peek=k;S.scr="result";render();toStage();}});
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".ac");if(!b)return;const k=b.dataset.k;S.peek=(done()&&k===mine())?null:k;S.scr="result";render();toStage();});
+$("lang").addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;S.lang=x.dataset.v;render();});
+$("copy").addEventListener("click",async()=>{
+  const k=mine();if(!k)return;const a=A[k],ax=axisNames(k);
+  const en="I'm "+(/^[AEIOU]/.test(a.n[0])?"an ":"a ")+a.n[0]+", "+a.k[0].replace(/^The/,"the")+" ("+ax.map(p=>p[0]).join(" · ")+").";
+  const th="ฉันคือ"+a.n[1]+" "+a.k[1]+" ("+ax.map(p=>p[1]).join(" · ")+")";
+  const txt=S.lang==="en"?en:S.lang==="th"?th:en+"\n"+th;
+  try{await navigator.clipboard.writeText(txt);$("copied").textContent="Copied · คัดลอกแล้ว";}
+  catch(err){$("copied").textContent=txt;}
+});
+document.addEventListener("keydown",e=>{
+  if(S.scr!=="quiz"||e.target.closest("input,textarea"))return;
+  if(e.key==="1"||e.key.toLowerCase()==="a")choose(0);
+  if(e.key==="2"||e.key.toLowerCase()==="b")choose(1);
+});
+
+function start(d){
+  if(d&&typeof d==="object"&&Array.isArray(d.ans)){
+    const okk=k=>typeof k==="string"&&k in A;
+    S={...S,...d,ans:d.ans.slice(0,QS.length).map(v=>v===0||v===1?v:null),i:Number.isInteger(d.i)&&d.i>=0&&d.i<QS.length?d.i:0,peek:okk(d.peek)?d.peek:null,lang:["both","en","th"].includes(d.lang)?d.lang:"both",scr:["intro","quiz","result"].includes(d.scr)?d.scr:"intro"};
+  }
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
