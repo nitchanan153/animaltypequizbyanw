@@ -1,18 +1,18 @@
 # Which animal are you? · คุณคือสัตว์ตัวไหน?
 
-A bilingual (English + Thai) animal personality quiz for teens aged about 13 to 19.
+A bilingual (English + Thai) animal personality quiz for ages 14 to 25: secondary school, university and first jobs.
 
-Students answer 25 this-or-that questions and get one of 8 animals: dolphin, otter, elephant, capybara, eagle, cat, owl or panda.
+People answer 30 questions, each with 4 choices, and get one of 8 animals: dolphin, otter, elephant, capybara, eagle, cat, owl or panda.
 
 ## How the types work
 
-The quiz scores three traits. Each trait has an odd number of questions, so there are never ties.
+The quiz scores three traits, 10 questions each. The 4 choices score +2, +1, -1 or -2 toward one side of the trait, and the choices appear in a mixed order. If a trait ends exactly even, the latest answer on that trait decides.
 
 | Trait | Sides | Questions |
 | --- | --- | --- |
-| Social energy | Pack (ฝูง) or Solo (เดี่ยว) | 9 |
-| Pace | Spark (ไว) or Steady (ชัวร์) | 9 |
-| Role | Lead (นำทีม) or Support (หนุนทีม) | 7 |
+| Social energy | Pack (ฝูง) or Solo (เดี่ยว) | 10 |
+| Pace | Spark (ไว) or Steady (ชัวร์) | 10 |
+| Role | Lead (นำทีม) or Support (หนุนทีม) | 10 |
 
 | Animal | Pack or Solo | Spark or Steady | Lead or Support |
 | --- | --- | --- | --- |

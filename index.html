@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Animal type quiz</title>
-<meta name="claude:search" content="A bilingual English and Thai personality-style quiz where teens answer 25 quick either-or questions and find out which of 8 animals they are: dolphin, otter, elephant, capybara, eagle, cat, owl or panda. Each result shows three trait bars, strengths, a growth tip, a fun animal fact and a discussion question. Bright cobalt page with drawn animal-face badges, and a small footer with a visitor count and the creator credit. Similar to a which-animal-are-you quiz or a personality type test for a classroom.">
+<meta name="claude:search" content="A bilingual English and Thai personality-style quiz where people aged 14 to 25 answer 30 four-choice questions and find out which of 8 animals they are: dolphin, otter, elephant, capybara, eagle, cat, owl or panda. Each result shows three trait bars, strengths, a growth tip, a fun animal fact and a discussion question. Bright cobalt page with drawn animal-face badges, and a small footer with a visitor count and the creator credit. Similar to a which-animal-are-you quiz or a personality type test for a classroom.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,6 +12,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#2337c6,#0e1757);--deep:light-dark(#1a29a0,#0a1044);--card:light-dark(#fff,#18205a);--ink:light-dark(#121638,#eef0ff);--mute:light-dark(#525a8c,#aab2e6);--line:light-dark(#dfe3f5,#2d3678);--soft:light-dark(#eef1ff,#222b6b);--on:#fff;--y:#ffd23f;--c:#ff6b57;--s:#7cc6fe}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--on);font:16px/1.6 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Kanit,Anuphan,sans-serif;font-weight:600;margin:0}
@@ -37,7 +38,7 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05}
 .grp button[aria-pressed=true]{background:#fff;color:#121638}
 </style>
 <div class="wrap">
-  <div><h1>Which animal are you?</h1><p class="sub">คุณคือสัตว์ตัวไหน? · Deep Talk · 25 questions · about 5 minutes</p></div>
+  <div><h1>Which animal are you?</h1><p class="sub">คุณคือสัตว์ตัวไหน? · Deep Talk · ages 14–25 · 30 questions · about 6 minutes</p></div>
   <div class="grp" id="lang" role="group" aria-label="Language">
     <button data-v="both" aria-pressed="true">EN + ไทย</button>
     <button data-v="en" aria-pressed="false">EN</button>
@@ -62,7 +63,7 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05}
 
   <section id="intro" class="intro" aria-label="Start">
     <div class="hero" id="hero" aria-hidden="true"></div>
-    <p><span class="e">Answer 25 quick this-or-that questions. There are no right answers, just pick what feels most like you.</span><span class="t">ตอบคำถามแบบเลือกหนึ่งใน 2 ข้อ ทั้งหมด 25 ข้อ ไม่มีคำตอบถูกหรือผิด เลือกข้อที่เป็นตัวเรามากที่สุด</span></p>
+    <p><span class="e">Answer 30 quick questions, each with 4 choices. There are no right answers, just pick what feels most like you.</span><span class="t">ตอบคำถาม 30 ข้อ ข้อละ 4 ตัวเลือก ไม่มีคำตอบถูกหรือผิด เลือกข้อที่เป็นตัวเรามากที่สุด</span></p>
     <button class="pri" id="go">Start the quiz · เริ่มเลย</button>
     <p class="small">Just for fun and reflection, not a scientific test · ทำเพื่อความสนุกและทบทวนตัวเอง ไม่ใช่แบบทดสอบทางวิทยาศาสตร์</p>
   </section>
@@ -75,7 +76,7 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05}
   .track i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .3s}
   .qq{font:500 clamp(24px,3.6vw,32px)/1.28 Kanit,Anuphan,sans-serif;margin:0 0 22px}
   .qq .t{font-family:Anuphan,sans-serif;font-size:.72em;margin-top:6px}
-  .opts{display:grid;gap:12px}
+  .opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
   .opt{display:block;width:100%;text-align:left;border-radius:20px;min-height:76px;padding:14px 20px;background:var(--soft);color:var(--ink);border:3px solid transparent;font-size:18px;line-height:1.4;transition:transform .15s,border-color .15s}
   .opt:hover{border-color:var(--s)}
   .opt.on{border-color:var(--c);background:light-dark(#fff1ee,#3a2a5a)}
@@ -89,8 +90,10 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05}
     <div class="opts">
       <button class="opt" id="o0"></button>
       <button class="opt" id="o1"></button>
+      <button class="opt" id="o2"></button>
+      <button class="opt" id="o3"></button>
     </div>
-    <div class="qfoot"><button class="ghost" id="backq">Back · ย้อนกลับ</button><span class="small">Keys 1 / 2 · กดเลข 1 หรือ 2 ได้</span></div>
+    <div class="qfoot"><button class="ghost" id="backq">Back · ย้อนกลับ</button><span class="small">Keys 1–4 · กดเลข 1–4 ได้</span></div>
   </section>
 
   <section id="res" hidden aria-label="Result" aria-live="polite">
@@ -290,31 +293,36 @@ const AX=[
  {a:["Lead","นำทีม"],b:["Support","หนุนทีม"],c:["L","U"],col:"var(--s)"}
 ];
 const QS=[
-[0,"It's Friday after a big test week. Your ideal evening?","คืนวันศุกร์หลังสัปดาห์สอบหนัก ๆ แบบไหนคือคืนในฝัน?",["Out with a bunch of friends","ออกไปเที่ยวกับเพื่อนหลาย ๆ คน"],["Your room, snacks and your own playlist","อยู่ห้อง มีขนม เปิดเพลย์ลิสต์ของตัวเอง"]],
-[1,"A new game or app just dropped. You…","เกมหรือแอปใหม่เพิ่งออก เรา…",["Start right away and figure it out as you go","เล่นเลย แล้วค่อยเรียนรู้ไประหว่างทาง"],["Watch a review or read the tips first","ดูรีวิวหรืออ่านทริคก่อน"]],
-[2,"Your friends can't decide where to eat.","เพื่อน ๆ ตัดสินใจไม่ได้ว่าจะไปกินอะไรดี",["You make the call","เราเป็นคนตัดสินใจให้เลย"],["You go with whatever most people want","ไปตามที่คนส่วนใหญ่อยากได้"]],
-[0,"A group project starts. You'd rather…","เริ่มงานกลุ่มใหม่ เราชอบแบบไหนมากกว่า",["Brainstorm out loud with everyone","ระดมไอเดียพูดคุยกับทุกคนเลย"],["Think on your own first, then share","คิดคนเดียวก่อน แล้วค่อยมาแชร์"]],
-[1,"An assignment is due in two weeks.","มีงานต้องส่งในอีกสองสัปดาห์",["Deadline energy kicks in near the end","พลังมาตอนใกล้เดดไลน์"],["You break it into steps and start early","แบ่งเป็นขั้น ๆ แล้วเริ่มทำแต่เนิ่น ๆ"]],
-[2,"In a group project, you usually end up…","ในงานกลุ่ม สุดท้ายเรามักจะเป็นคนที่…",["Organizing who does what","จัดการว่าใครทำอะไร"],["Helping whoever's stuck","คอยช่วยคนที่ทำไม่ไหว"]],
-[0,"You're at an event where you only know one person.","ไปงานที่รู้จักแค่คนเดียว",["You'll know five more people by the end","พอจบงานก็รู้จักเพิ่มอีกห้าคน"],["You stick with your one person, and that's fine","อยู่กับคนที่รู้จักคนเดียวก็พอแล้ว"]],
-[1,"A trip with friends to a new city.","ไปเที่ยวเมืองใหม่กับเพื่อน ๆ",["No plan, just explore","ไม่ต้องวางแผน เดินสำรวจไปเรื่อย ๆ"],["You've already saved a list of places","เซฟลิสต์ที่เที่ยวไว้เรียบร้อยแล้ว"]],
-[0,"Your first week somewhere new, like uni, a camp or a part-time job.","สัปดาห์แรกในที่ใหม่ เช่น มหาลัย ค่าย หรืองานพาร์ทไทม์",["You go to every welcome event you can","ไปทุกกิจกรรมต้อนรับที่มี"],["You find one or two people and take it slow","หาเพื่อนสักหนึ่งสองคน แล้วค่อย ๆ ปรับตัว"]],
-[2,"A friend is upset about something.","เพื่อนกำลังไม่สบายใจเรื่องอะไรบางอย่าง",["You help them work out what to do next","ช่วยเขาคิดว่าจะทำอะไรต่อดี"],["You listen and keep them company","ฟังและอยู่เป็นเพื่อนเขา"]],
-[1,"You have to choose what to study next, like your subjects or a uni major.","ต้องเลือกว่าจะเรียนอะไรต่อ เช่น เลือกวิชาหรือเลือกคณะ",["Go with your gut and adjust later","เลือกตามใจไปก่อน แล้วค่อยปรับทีหลัง"],["Research, compare and ask people first","หาข้อมูล เปรียบเทียบ และถามคนที่รู้ก่อน"]],
-[0,"The group chat won't stop buzzing.","แชทกลุ่มเด้งไม่หยุดเลย",["Fun, you're right in the middle of it","สนุกดี เราก็อยู่ในวงด้วย"],["You mute it and catch up later","ปิดเสียงไว้ แล้วค่อยมาอ่านทีหลัง"]],
-[1,"Someone suggests a totally new idea for a class event.","มีคนเสนอไอเดียใหม่สุด ๆ สำหรับงานของห้อง",["“Let's try it!”","“ลองเลย!”"],["“Wait, how would that work?”","“เดี๋ยวนะ แล้วจะทำยังไง?”"]],
-[2,"In a team game or sport, you're the one who…","เวลาเล่นเกมหรือกีฬาเป็นทีม เราคือคนที่…",["Calls the plays","คอยวางแผนและสั่งการ"],["Has everyone's back","คอยซัพพอร์ตทุกคน"]],
-[0,"Exam season. How do you study best?","ช่วงสอบ อ่านหนังสือแบบไหนได้ผลที่สุด?",["In a study group or a busy café","ติวกับกลุ่มเพื่อน หรือนั่งร้านกาแฟที่มีคนเยอะ ๆ"],["Alone, headphones on, phone far away","อ่านคนเดียว ใส่หูฟัง วางมือถือไว้ไกล ๆ"]],
-[1,"You've finally saved up some money.","ในที่สุดก็เก็บเงินได้ก้อนหนึ่ง",["Treat yourself to the thing you've been wanting","ให้รางวัลตัวเองด้วยของที่อยากได้มานาน"],["Keep most of it and plan how to use it","เก็บไว้ส่วนใหญ่ แล้ววางแผนว่าจะใช้ยังไง"]],
-[2,"Your friends want to plan a trip together.","เพื่อน ๆ อยากวางแผนไปเที่ยวด้วยกัน",["You set up the group chat, the plan and the budget","เราเป็นคนตั้งกลุ่ม วางแผน และคุมงบเอง"],["You happily take whatever job you're given","เราช่วยในส่วนที่ได้รับมอบหมายอย่างเต็มที่"]],
-[0,"After a long day around lots of people, you feel…","หลังจากอยู่กับคนเยอะ ๆ มาทั้งวัน เรารู้สึก…",["Still buzzing, let's keep going","ยังมีพลังอยู่ ไปต่อได้อีก"],["Drained, you need quiet time to recharge","หมดพลัง ต้องการเวลาเงียบ ๆ เพื่อชาร์จแบต"]],
-[1,"When you make a mistake…","เวลาทำอะไรพลาด…",["Shake it off and try again fast","สลัดทิ้งแล้วลองใหม่ทันที"],["Go back and work out what went wrong","ย้อนกลับไปดูว่าพลาดตรงไหน"]],
-[0,"Pick your ideal weekend.","เลือกวันหยุดสุดสัปดาห์ในฝัน",["A concert or festival with friends","ไปคอนเสิร์ตหรือเทศกาลกับเพื่อน ๆ"],["A long walk, a series or a hobby on your own","เดินเล่นยาว ๆ ดูซีรีส์ หรือทำงานอดิเรกคนเดียว"]],
-[2,"The class goes quiet after the teacher asks a question.","ครูถามคำถามแล้วทั้งห้องเงียบ",["You break the silence","เราเป็นคนแรกที่พูด"],["You wait, then build on what someone else says","รอก่อน แล้วค่อยต่อยอดจากที่คนอื่นพูด"]],
-[1,"A chance comes up to try something new, like a competition or an internship.","มีโอกาสได้ลองอะไรใหม่ ๆ เช่น การแข่งขันหรือฝึกงาน",["Sign up now, figure it out later","สมัครเลย เดี๋ยวค่อยว่ากัน"],["Find out exactly what it involves before you commit","หาข้อมูลให้ชัวร์ก่อนตกลง"]],
-[0,"You just got some exciting news.","เพิ่งได้รับข่าวดีที่น่าตื่นเต้น",["You tell the group chat straight away","บอกในแชทกลุ่มทันที"],["You enjoy it on your own first, then tell a few close people","ดีใจคนเดียวก่อน แล้วค่อยบอกคนสนิทไม่กี่คน"]],
-[2,"Your club or team needs someone to run it next year.","ชมรมหรือทีมต้องหาคนมาดูแลในปีหน้า",["You put your hand up to lead","ยกมือขอเป็นหัวหน้าเลย"],["You'd rather help make the leader's job easier","ขอเป็นคนช่วยให้หัวหน้าทำงานง่ายขึ้นดีกว่า"]],
-[1,"You have a big presentation coming up.","ใกล้ถึงวันพรีเซนต์งานใหญ่",["Keep notes short and go with the flow on the day","จดโน้ตสั้น ๆ แล้วไปด้นสดเอาหน้างาน"],["Practise it from start to finish a few times","ซ้อมตั้งแต่ต้นจนจบหลาย ๆ รอบ"]]
+[0,"Friday night after a long week. What sounds best?","คืนวันศุกร์หลังสัปดาห์ที่เหนื่อยมาก แบบไหนฟังดูดีที่สุด?",[["A big night out with a group","ออกไปสนุกกับเพื่อนกลุ่มใหญ่"],["Dinner with two or three close friends","กินข้าวกับเพื่อนสนิทสองสามคน"],["A call with one friend, then home","โทรคุยกับเพื่อนสักคน แล้วกลับบ้าน"],["Home alone with snacks and my own playlist","อยู่บ้านคนเดียว มีขนม เปิดเพลย์ลิสต์ของตัวเอง"]]],
+[1,"A new game, app or gadget lands in your hands.","ได้เกม แอป หรือแกดเจ็ตใหม่มา",[["Start right away and figure it out as I go","เล่นเลย แล้วค่อยเรียนรู้ไประหว่างทาง"],["Skim the basics, then dive in","ดูพื้นฐานคร่าว ๆ แล้วลุยเลย"],["Watch a review or tutorial first","ดูรีวิวหรือวิธีใช้ก่อน"],["Read everything before I touch it","อ่านทุกอย่างให้ครบก่อนเริ่ม"]]],
+[2,"Your friends can't decide where to eat.","เพื่อน ๆ เลือกไม่ได้ว่าจะไปกินอะไรดี",[["I pick a place and we go","เราเลือกร้านให้แล้วไปเลย"],["I suggest two options to vote on","เสนอสองตัวเลือกให้โหวตกัน"],["I go with what most people want","ไปตามที่คนส่วนใหญ่อยากได้"],["Anything's fine with me","อะไรก็ได้"]]],
+[0,"A new group project or team task starts.","เริ่มงานกลุ่มหรืองานทีมใหม่",[["Let's all get together and brainstorm","มารวมตัวกันระดมไอเดียเลย"],["Brainstorm together, then split the work","ระดมไอเดียด้วยกันก่อน แล้วค่อยแบ่งงาน"],["Think on my own first, then share","คิดคนเดียวก่อน แล้วค่อยมาแชร์"],["Give me my part and I'll do it solo","แบ่งส่วนของเรามาเลย เดี๋ยวทำคนเดียว"]]],
+[1,"A deadline is two weeks away.","อีกสองสัปดาห์ถึงเดดไลน์",[["Deadline energy kicks in the night before","พลังมาตอนคืนก่อนส่ง"],["I start in the last few days","เริ่มทำช่วงไม่กี่วันสุดท้าย"],["I start early and do a bit at a time","เริ่มเร็วแล้วค่อย ๆ ทำทีละนิด"],["I make a day-by-day plan right now","วางแผนรายวันตั้งแต่ตอนนี้เลย"]]],
+[2,"In a group project, you usually end up…","ในงานกลุ่ม สุดท้ายเรามักจะเป็นคนที่…",[["Running the whole thing","ดูแลภาพรวมทั้งหมด"],["Sorting out who does what","แบ่งงานว่าใครทำอะไร"],["Doing my own part really well","ทำส่วนของตัวเองให้ดีที่สุด"],["Helping whoever's stuck","คอยช่วยคนที่ทำไม่ไหว"]]],
+[0,"You're at an event where you only know one person.","ไปงานที่รู้จักแค่คนเดียว",[["I'll know half the room by the end","พอจบงานก็รู้จักคนเกือบครึ่งงาน"],["I'll chat with a few new people","คุยกับคนใหม่ได้สักสองสามคน"],["I'll mostly stick with the person I know","อยู่กับคนที่รู้จักเป็นหลัก"],["I'll find a quiet corner and leave early","หามุมสงบ ๆ แล้วกลับก่อน"]]],
+[1,"A trip to a city you've never been to.","ไปเที่ยวเมืองที่ไม่เคยไป",[["No plan, just go","ไม่ต้องวางแผน ไปเลย"],["A couple of must-sees, the rest we'll see","มีที่ต้องไปสักสองสามที่ ที่เหลือค่อยว่ากัน"],["A rough plan for each day","มีแผนคร่าว ๆ ของแต่ละวัน"],["A full itinerary with everything booked","แพลนครบทุกวัน จองทุกอย่างเรียบร้อย"]]],
+[2,"A friend is going through a hard time.","เพื่อนกำลังเจอเรื่องยาก",[["I make a plan with them to fix it","ช่วยเขาวางแผนแก้ปัญหาด้วยกัน"],["I give advice on what to do next","ให้คำแนะนำว่าควรทำอะไรต่อ"],["I listen and ask what they need","รับฟังและถามว่าเขาต้องการอะไร"],["I just stay with them and listen","อยู่ข้าง ๆ และรับฟังเขา"]]],
+[0,"The group chat won't stop buzzing.","แชทกลุ่มเด้งไม่หยุดเลย",[["I'm the one keeping it going","เราเป็นคนทำให้แชทคึกคัก"],["I jump in when something's funny","เข้าไปร่วมวงตอนมีเรื่องสนุก"],["I read it all later","ค่อยมาอ่านย้อนหลังทีเดียว"],["Muted. Always.","ปิดเสียงไว้ตลอด"]]],
+[1,"Someone suggests a totally new idea.","มีคนเสนอไอเดียใหม่สุด ๆ",[["“Let's try it right now!”","“ลองเลยตอนนี้!”"],["“Sounds fun, let's test it.”","“น่าสนุก ลองดูกัน”"],["“Interesting, how would it work?”","“น่าสนใจ แล้วจะทำยังไง?”"],["“Let's think it through properly first.”","“ขอคิดให้รอบคอบก่อน”"]]],
+[2,"Playing a team game or sport.","เล่นเกมหรือกีฬาเป็นทีม",[["I'm the captain calling the plays","เป็นกัปตันคอยสั่งการ"],["I shout out ideas when I see them","เห็นอะไรก็เสนอไอเดียทันที"],["I follow the plan and play my role","เล่นตามแผนในตำแหน่งของตัวเอง"],["I'm the one who has everyone's back","คอยซัพพอร์ตทุกคน"]]],
+[0,"After a long day around lots of people…","หลังจากอยู่กับคนเยอะ ๆ มาทั้งวัน…",[["Still buzzing, who's up for more?","ยังมีพลังเหลือ ใครไปต่อบ้าง?"],["Tired but happy, one more hangout is fine","เหนื่อยแต่แฮปปี้ ไปต่ออีกนิดได้"],["I need some quiet first","ขอเวลาเงียบ ๆ สักพักก่อน"],["Totally drained, talk to me tomorrow","หมดพลังสุด ๆ พรุ่งนี้ค่อยคุยกัน"]]],
+[1,"When you make a mistake…","เวลาทำอะไรพลาด…",[["Shake it off and go again","สลัดทิ้งแล้วลุยต่อ"],["Laugh, fix it, move on","ขำ ๆ แก้ไขแล้วไปต่อ"],["Work out what went wrong first","ดูก่อนว่าพลาดตรงไหน"],["Go over it in detail so it never happens again","ทบทวนอย่างละเอียดเพื่อไม่ให้พลาดซ้ำ"]]],
+[2,"The room goes quiet after a question, in class, a lecture or a meeting.","ทุกคนเงียบหลังมีคำถาม ไม่ว่าจะในห้องเรียน ห้องบรรยาย หรือที่ประชุม",[["I break the silence","เราเป็นคนแรกที่พูด"],["If nobody answers soon, I will","ถ้าไม่มีใครตอบสักพัก เราจะตอบเอง"],["I wait, then build on what someone says","รอก่อน แล้วค่อยต่อยอดจากที่คนอื่นพูด"],["I'd rather share my thoughts afterwards","ขอไปเล่าความคิดทีหลังดีกว่า"]]],
+[0,"Your first week somewhere new: a school, uni or job.","สัปดาห์แรกในที่ใหม่ ทั้งโรงเรียน มหาลัย หรือที่ทำงาน",[["I go to every welcome event","ไปทุกกิจกรรมต้อนรับ"],["I say yes to a few invites","ตอบรับคำชวนบางงาน"],["I find one or two people and take it slow","หาเพื่อนสักหนึ่งสองคน แล้วค่อย ๆ ปรับตัว"],["I keep to myself until I've settled in","อยู่กับตัวเองไปก่อนจนกว่าจะคุ้นที่"]]],
+[1,"Choosing what to study or which job to go for.","เลือกว่าจะเรียนอะไร หรือจะสมัครงานไหน",[["Go with my gut","เลือกตามใจไปเลย"],["Follow what excites me and adjust later","ตามสิ่งที่ตื่นเต้น แล้วค่อยปรับทีหลัง"],["Compare a few options first","เปรียบเทียบตัวเลือกก่อน"],["Research everything and ask lots of people","หาข้อมูลทุกอย่างและถามหลาย ๆ คน"]]],
+[2,"Friends want to plan a trip together.","เพื่อน ๆ อยากวางแผนไปเที่ยวด้วยกัน",[["I set up the chat, the plan and the budget","ตั้งกลุ่ม วางแผน และคุมงบเอง"],["I take charge of one part, like where we stay","รับผิดชอบส่วนหนึ่ง เช่น ที่พัก"],["I help with whatever I'm given","ช่วยในส่วนที่ได้รับมอบหมาย"],["Just tell me when and where, I'll be there","บอกเวลากับที่นัดมา เดี๋ยวไป"]]],
+[0,"Studying for exams or working on something big.","อ่านสอบหรือทำงานชิ้นใหญ่",[["In a study group or a busy café","ติวกับกลุ่มหรือนั่งร้านกาแฟคนเยอะ ๆ"],["Side by side with one friend","นั่งทำข้าง ๆ เพื่อนสักคน"],["Alone, but I check in with people","ทำคนเดียว แต่ทักคนอื่นบ้างเป็นระยะ"],["Alone, headphones on, phone far away","ทำคนเดียว ใส่หูฟัง วางมือถือไว้ไกล ๆ"]]],
+[1,"Money comes in: pocket money, part-time pay or a salary.","ได้เงินมา ทั้งค่าขนม ค่าจ้างพาร์ทไทม์ หรือเงินเดือน",[["Treat myself, I earned it","ให้รางวัลตัวเองเลย สมควรแล้ว"],["Spend some, save a little","ใช้บ้าง เก็บนิดหน่อย"],["Save most of it","เก็บไว้ส่วนใหญ่"],["It goes straight into my budget plan","เข้าแผนงบที่วางไว้ทันที"]]],
+[2,"Your club, class or team needs a new leader.","ชมรม ห้อง หรือทีมต้องหาหัวหน้าคนใหม่",[["My hand's already up","ยกมือไปแล้ว"],["I'd do it if people asked me","ถ้ามีคนขอก็ยินดีทำ"],["I'd rather be the right-hand person","ขอเป็นมือขวาดีกว่า"],["I'll vote and support whoever gets it","ขอโหวตและซัพพอร์ตคนที่ได้รับเลือก"]]],
+[0,"Your ideal weekend.","วันหยุดสุดสัปดาห์ในฝัน",[["A concert, festival or party","ไปคอนเสิร์ต เทศกาล หรือปาร์ตี้"],["Brunch and shopping with friends","กินบรันช์และช้อปปิ้งกับเพื่อน"],["A café or a walk with one person","ไปคาเฟ่หรือเดินเล่นกับใครสักคน"],["A series, a hobby or a long nap, solo","ดูซีรีส์ ทำงานอดิเรก หรือนอนยาว ๆ คนเดียว"]]],
+[1,"A chance to try something new, like a competition, internship or side project.","มีโอกาสลองสิ่งใหม่ เช่น การแข่งขัน ฝึกงาน หรือโปรเจกต์เสริม",[["Sign me up, I'll figure it out","สมัครเลย เดี๋ยวค่อยว่ากัน"],["Probably yes, after a quick look","น่าจะไป ขอดูคร่าว ๆ ก่อน"],["Only if I'm sure I can handle it","ไปถ้ามั่นใจว่าทำไหว"],["I need all the details before I decide","ต้องรู้รายละเอียดทั้งหมดก่อนตัดสินใจ"]]],
+[2,"Two friends are arguing.","เพื่อนสองคนทะเลาะกัน",[["I step in and sort it out","เข้าไปช่วยจัดการให้จบ"],["I suggest a way to settle it","เสนอทางออกให้"],["I check on each of them privately","แยกไปคุยกับแต่ละคนเงียบ ๆ"],["I stay neutral and give them space","วางตัวเป็นกลางแล้วให้พื้นที่เขา"]]],
+[0,"You just got some exciting news.","เพิ่งได้รับข่าวดีที่น่าตื่นเต้น",[["I post it for everyone straight away","โพสต์บอกทุกคนทันที"],["I tell the group chat","บอกในแชทกลุ่ม"],["I tell one or two close people","บอกคนสนิทแค่หนึ่งสองคน"],["I enjoy it on my own for a while","ดีใจอยู่คนเดียวสักพักก่อน"]]],
+[1,"A big presentation or interview is coming up.","ใกล้วันพรีเซนต์หรือสัมภาษณ์สำคัญ",[["I'll wing it on the day","ไปด้นสดเอาหน้างาน"],["A few notes, then go with the flow","จดโน้ตนิดหน่อย แล้วไปตามจังหวะ"],["I practise it a couple of times","ซ้อมสักสองสามรอบ"],["I rehearse until I know every word","ซ้อมจนจำได้ทุกคำ"]]],
+[2,"Something in your group, class or workplace isn't working.","มีบางอย่างในกลุ่ม ในห้อง หรือที่ทำงานที่ไม่เวิร์ก",[["I propose a fix and make it happen","เสนอวิธีแก้แล้วลงมือเลย"],["I raise it and suggest a fix","ยกประเด็นขึ้นมาพร้อมเสนอทางแก้"],["I mention it to someone who can change it","บอกคนที่เปลี่ยนแปลงได้"],["I adapt and help others cope","ปรับตัวและช่วยให้คนอื่นรับมือได้"]]],
+[0,"A long trip. Who do you want with you?","ทริปยาว ๆ อยากไปกับใคร?",[["A big group, the more the better","กลุ่มใหญ่ ยิ่งเยอะยิ่งสนุก"],["Three or four good friends","เพื่อนสนิทสามสี่คน"],["Just one travel buddy","เพื่อนร่วมทริปแค่คนเดียว"],["Solo, at my own pace","ไปคนเดียว ตามจังหวะของตัวเอง"]]],
+[1,"Your plans change at the last minute.","แผนเปลี่ยนกะทันหัน",[["Love it, surprises are fun","ชอบเลย เซอร์ไพรส์สนุกดี"],["Fine, I'll roll with it","ได้ ไปตามนั้น"],["A bit annoying, but I'll adjust","หงุดหงิดนิดหน่อย แต่ปรับได้"],["I really don't like it","ไม่ชอบเลยจริง ๆ"]]],
+[2,"In a new group, you tend to…","อยู่ในกลุ่มใหม่ เรามักจะ…",[["Take charge pretty quickly","ขึ้นมานำค่อนข้างเร็ว"],["Share ideas and see who's in","เสนอไอเดียแล้วดูว่าใครเอาด้วย"],["See how the group works first","ดูก่อนว่ากลุ่มทำงานกันยังไง"],["Find where I can be most helpful","หาจุดที่ช่วยได้มากที่สุด"]]]
 ];
 const $=id=>document.getElementById(id);
 const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -331,16 +339,20 @@ function bi(el,p){
   if(S.lang!=="en"){const b=document.createElement("span");b.className="t";b.textContent=p[1];el.append(b);}
 }
 const one=p=>S.lang==="en"?p[0]:S.lang==="th"?p[1]:p[0]+" · "+p[1];
-const done=()=>S.ans.length===QS.length&&S.ans.every(v=>v===0||v===1);
-const TOT=[0,0,0];QS.forEach(q=>TOT[q[0]]++);
+const okv=v=>v===0||v===1||v===2||v===3;
+const done=()=>S.ans.length===QS.length&&S.ans.every(okv);
+const W=[2,1,-1,-2],TOT=[0,0,0];QS.forEach(q=>TOT[q[0]]++);
+const PERM=[[0,2,1,3],[3,1,2,0],[1,3,0,2],[2,0,3,1],[0,3,2,1],[2,1,0,3],[1,0,3,2],[3,2,0,1]];
 function scores(){
-  const n=[0,0,0];
-  QS.forEach((q,j)=>{if(S.ans[j]===0)n[q[0]]++;});
-  return n;
+  const s=[0,0,0],last=[0,0,0];
+  QS.forEach((q,j)=>{const v=S.ans[j];if(okv(v)){s[q[0]]+=W[v];last[q[0]]=W[v];}});
+  return {s,last};
 }
+const sideA=(i,sc)=>sc.s[i]>0||(sc.s[i]===0&&sc.last[i]>0);
+const pct=(i,sc)=>Math.round((sc.s[i]+2*TOT[i])/(4*TOT[i])*100);
 function mine(){
-  const n=scores();
-  return BY[n.map((x,i)=>x*2>TOT[i]?AX[i].c[0]:AX[i].c[1]).join("")];
+  const sc=scores();
+  return BY[[0,1,2].map(i=>sideA(i,sc)?AX[i].c[0]:AX[i].c[1]).join("")];
 }
 function axisNames(k){return A[k].code.split("").map((ch,i)=>ch===AX[i].c[0]?AX[i].a:AX[i].b);}
 
@@ -350,7 +362,7 @@ function renderQuiz(){
   $("qax").textContent="";
   $("bar").style.width=(S.i/QS.length*100)+"%";
   bi($("qq"),[q[1],q[2]]);
-  [0,1].forEach(v=>{const o=$("o"+v);bi(o,q[3+v]);o.classList.toggle("on",S.ans[S.i]===v);o.classList.remove("pick");});
+  PERM[S.i%PERM.length].forEach((v,p)=>{const o=$("o"+p);o.dataset.v=v;bi(o,q[3][v]);o.classList.toggle("on",S.ans[S.i]===v);o.classList.remove("pick");});
 }
 
 function renderRes(){
@@ -366,12 +378,12 @@ function renderRes(){
   bi($("rdesc"),a.d);
   const ax=$("raxes");ax.innerHTML="";ax.hidden=!!peek;
   if(!peek){
-    const n=scores();
+    const sc=scores();
     AX.forEach((x,i)=>{
-      const pa=Math.round(n[i]/TOT[i]*100),pb=100-pa,row=document.createElement("div");row.className="ax";
+      const pa=pct(i,sc),pb=100-pa,isA=sideA(i,sc),row=document.createElement("div");row.className="ax";
       const l=document.createElement("span"),r=document.createElement("span"),tr=document.createElement("div");
-      const lb=document.createElement(pa>=50?"b":"span");lb.textContent=one(x.a)+" "+pa+"%";l.append(lb);
-      const rb=document.createElement(pb>50?"b":"span");rb.textContent=pb+"% "+one(x.b);r.append(rb);
+      const lb=document.createElement(isA?"b":"span");lb.textContent=one(x.a)+" "+pa+"%";l.append(lb);
+      const rb=document.createElement(isA?"span":"b");rb.textContent=pb+"% "+one(x.b);r.append(rb);
       tr.className="tr";tr.innerHTML=`<i style="width:${pa}%;background:${x.col}"></i>`;
       row.append(l,tr,r);ax.append(row);
     });
@@ -442,9 +454,9 @@ async function draw(k,withFace){
   x.font="500 40px "+AF;
   for(const ln of lines(x,one(a.k),860)){y+=58;x.fillText(ln,W/2,y);}
   y+=50;
-  const n=scores();
+  const sc=scores();
   AX.forEach((ax,i)=>{
-    const pa=Math.round(n[i]/TOT[i]*100),pb=100-pa;y+=92;
+    const pa=pct(i,sc),pb=100-pa;y+=92;
     x.font="600 30px "+AF;x.fillStyle="#121638";
     x.textAlign="left";x.fillText(one(ax.a)+" "+pa+"%",130,y);
     x.textAlign="right";x.fillText(pb+"% "+one(ax.b),950,y);
@@ -506,18 +518,18 @@ function render(){
 }
 
 function choose(v){
-  if(busy||S.scr!=="quiz")return;
+  if(busy||S.scr!=="quiz"||!okv(v))return;
   S.ans[S.i]=v;
   const next=()=>{busy=false;if(S.i<QS.length-1){S.i++;}else{S.scr="result";S.peek=null;}render();};
   if(rm){next();return;}
-  busy=true;$("o"+v).classList.add("pick","on");setTimeout(next,220);
+  const btn=document.querySelector('.opt[data-v="'+v+'"]');
+  busy=true;if(btn)btn.classList.add("pick","on");setTimeout(next,220);
 }
 function toStage(){$("stage").scrollIntoView({behavior:rm?"auto":"smooth",block:"start"});}
 
 $("hero").innerHTML=Object.keys(A).map((k,i)=>`<span style="--z:${[92,74,104,82,98,76,88,100][i]}px;--r:${[-6,4,-2,7,-5,3,-8,5][i]}deg;display:contents">${face(k)}</span>`).join("");
 $("go").addEventListener("click",()=>{S.scr="quiz";S.i=0;S.ans=[];S.peek=null;render();});
-$("o0").addEventListener("click",()=>choose(0));
-$("o1").addEventListener("click",()=>choose(1));
+for(let p=0;p<4;p++)$("o"+p).addEventListener("click",e=>choose(Number(e.currentTarget.dataset.v)));
 $("backq").addEventListener("click",()=>{if(busy)return;if(S.i>0)S.i--;else S.scr="intro";render();});
 $("again").addEventListener("click",()=>{
   if(S.peek&&done()){S.peek=null;}
@@ -561,15 +573,15 @@ $("save").addEventListener("click",async()=>{
   }catch(e){$("copied").textContent=one(["Couldn't make the picture on this device","สร้างรูปบนอุปกรณ์นี้ไม่ได้"]);}
 });
 document.addEventListener("keydown",e=>{
-  if(S.scr!=="quiz"||e.target.closest("input,textarea"))return;
-  if(e.key==="1"||e.key.toLowerCase()==="a")choose(0);
-  if(e.key==="2"||e.key.toLowerCase()==="b")choose(1);
+  if(S.scr!=="quiz"||(e.target&&e.target.closest&&e.target.closest("input,textarea")))return;
+  const p="1234".indexOf(e.key)>=0?"1234".indexOf(e.key):"abcd".indexOf(e.key.toLowerCase());
+  if(p>=0&&e.key.length===1)choose(Number($("o"+p).dataset.v));
 });
 
 function start(d){
   if(d&&typeof d==="object"&&Array.isArray(d.ans)){
     const okk=k=>typeof k==="string"&&Object.prototype.hasOwnProperty.call(A,k);
-    S={...S,...d,ans:d.ans.slice(0,QS.length).map(v=>v===0||v===1?v:null),i:Number.isInteger(d.i)&&d.i>=0&&d.i<QS.length?d.i:0,peek:okk(d.peek)?d.peek:null,lang:["both","en","th"].includes(d.lang)?d.lang:"both",scr:["intro","quiz","result"].includes(d.scr)?d.scr:"intro"};
+    S={...S,...d,ans:d.ans.slice(0,QS.length).map(v=>okv(v)?v:null),i:Number.isInteger(d.i)&&d.i>=0&&d.i<QS.length?d.i:0,peek:okk(d.peek)?d.peek:null,lang:["both","en","th"].includes(d.lang)?d.lang:"both",scr:["intro","quiz","result"].includes(d.scr)?d.scr:"intro"};
   }
   const h=location.hash.slice(1);
   if(Object.prototype.hasOwnProperty.call(A,h)){S.peek=done()&&h===mine()?null:h;S.scr="result";}
