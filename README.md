@@ -27,6 +27,8 @@ The quiz scores three traits. Each trait has an odd number of questions, so ther
 
 Each result shows the three trait bars, strengths, a growth tip, a fun animal fact and a Deep Talk discussion question.
 
+Students can share their result (on phones this opens the share sheet with a picture of the result card, elsewhere it copies a message and link) or save the result card as a PNG. A link ending in an animal name, such as `#owl`, opens that animal's profile.
+
 ## Running it
 
 The footer shows how many people have opened the quiz, counted once per browser with the free [Abacus](https://abacus.jasoncameron.dev) counting API. If the counter can't be reached, the page hides the count and shows only "created by NWL".
